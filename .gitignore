@@ -1,0 +1,5 @@
+node_modules/
+build/
+samples-raw/
+*.p12
+creds.env

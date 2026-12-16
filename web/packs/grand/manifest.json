@@ -1,0 +1,127 @@
+{
+ "name": "grand",
+ "label": "Grand Piano",
+ "layers": 6,
+ "roots": [
+  {
+   "midi": 21,
+   "layers": 6
+  },
+  {
+   "midi": 24,
+   "layers": 6
+  },
+  {
+   "midi": 27,
+   "layers": 6
+  },
+  {
+   "midi": 30,
+   "layers": 6
+  },
+  {
+   "midi": 33,
+   "layers": 6
+  },
+  {
+   "midi": 36,
+   "layers": 6
+  },
+  {
+   "midi": 39,
+   "layers": 6
+  },
+  {
+   "midi": 42,
+   "layers": 6
+  },
+  {
+   "midi": 45,
+   "layers": 6
+  },
+  {
+   "midi": 48,
+   "layers": 6
+  },
+  {
+   "midi": 51,
+   "layers": 6
+  },
+  {
+   "midi": 54,
+   "layers": 6
+  },
+  {
+   "midi": 57,
+   "layers": 6
+  },
+  {
+   "midi": 60,
+   "layers": 6
+  },
+  {
+   "midi": 63,
+   "layers": 6
+  },
+  {
+   "midi": 66,
+   "layers": 6
+  },
+  {
+   "midi": 69,
+   "layers": 6
+  },
+  {
+   "midi": 72,
+   "layers": 6
+  },
+  {
+   "midi": 75,
+   "layers": 6
+  },
+  {
+   "midi": 78,
+   "layers": 6
+  },
+  {
+   "midi": 81,
+   "layers": 6
+  },
+  {
+   "midi": 84,
+   "layers": 6
+  },
+  {
+   "midi": 87,
+   "layers": 6
+  },
+  {
+   "midi": 90,
+   "layers": 6
+  },
+  {
+   "midi": 93,
+   "layers": 6
+  },
+  {
+   "midi": 96,
+   "layers": 6
+  },
+  {
+   "midi": 99,
+   "layers": 6
+  },
+  {
+   "midi": 102,
+   "layers": 6
+  },
+  {
+   "midi": 105,
+   "layers": 6
+  },
+  {
+   "midi": 108,
+   "layers": 6
+  }
+ ]
+}

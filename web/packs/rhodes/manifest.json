@@ -1,0 +1,67 @@
+{
+ "name": "rhodes",
+ "label": "Electric Piano",
+ "layers": 5,
+ "roots": [
+  {
+   "midi": 29,
+   "layers": 5
+  },
+  {
+   "midi": 35,
+   "layers": 5
+  },
+  {
+   "midi": 40,
+   "layers": 5
+  },
+  {
+   "midi": 45,
+   "layers": 5
+  },
+  {
+   "midi": 50,
+   "layers": 5
+  },
+  {
+   "midi": 55,
+   "layers": 5
+  },
+  {
+   "midi": 59,
+   "layers": 5
+  },
+  {
+   "midi": 62,
+   "layers": 5
+  },
+  {
+   "midi": 65,
+   "layers": 5
+  },
+  {
+   "midi": 71,
+   "layers": 5
+  },
+  {
+   "midi": 76,
+   "layers": 5
+  },
+  {
+   "midi": 81,
+   "layers": 5
+  },
+  {
+   "midi": 86,
+   "layers": 5
+  },
+  {
+   "midi": 91,
+   "layers": 5
+  },
+  {
+   "midi": 96,
+   "layers": 5
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "piano-room-trial",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test:browser": "node test/browser.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "esbuild": "0.28.2"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  }
+}
