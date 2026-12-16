@@ -1,7 +1,8 @@
 # Piano Room
 
 An offline touch piano for Android. Three sampled keyboards — grand, dark and electric piano —
-played with ten fingers, with tone controls, and a take you can record and save as a WAV.
+played on a grid of large pads, one note per pad, in any key and scale, with a take you can
+record and save as a WAV.
 
 No account, no network permission, no ads. The whole instrument ships inside the APK.
 
@@ -10,14 +11,18 @@ No account, no network permission, no ads. The whole instrument ships inside the
 - **Three instruments from real recordings.** Grand is the Salamander Grand Piano (30 root notes,
   6 velocity layers). Dark is the same grand voiced dark: filtered, softer attack, more room.
   Electric is a 1977 Rhodes Mark I Stage 73 (15 roots, 5 velocity layers).
-- **Touch plays dynamics.** Where you press the key decides how hard the note is: the top of a key
-  is the softest strike, the bottom edge the hardest. The sensitivity control sets the curve.
-- **Six controls**: volume, tone (dark ↔ bright), body, reverb amount, room size, touch sensitivity.
-  Each instrument keeps its own settings, and they survive a restart.
-- **Two octaves on screen** with octave shift, sustain latch, and glissando by dragging a finger
-  across the keys.
-- **Record and save.** Record what you play, then save it as a 44.1/48 kHz stereo 16-bit WAV into
-  the phone's Downloads. No storage permission, no share sheet.
+- **Sixteen large pads.** Every pad is one note, labelled with its note name and its step in the
+  scale, so a fingertip lands on a whole note instead of a thin key. The scale runs right to left,
+  row by row, and the pads of the tonic are marked, so the same shape is the same phrase an octave
+  higher.
+- **Any key, any scale.** Twelve keys and four scales — ماژور، ماينور، خماسي، كروماتيك — plus an
+  octave shift. Change them and the pads re-map immediately.
+- **Touch plays dynamics.** Pressing near the top of a pad is the softest strike, near the bottom
+  edge the hardest. The sensitivity control sets the curve.
+- **Six controls** in a sheet over the pads: volume, tone (dark ↔ bright), body, reverb amount,
+  room size, touch sensitivity. Each instrument keeps its own settings, and they survive a restart.
+- **Record and save.** Record what you play, then save it as a stereo 16-bit WAV at the device
+  sample rate into the phone's Downloads. No storage permission, no share sheet.
 
 ## Install
 
@@ -50,7 +55,7 @@ certificate so a build can be checked against the published one.
 
 ```
 web/engine.js     sample bank, note voices, filters, reverb, limiter
-web/app.js        keyboard, controls, recording, WAV writing
+web/app.js        pads, key and scale, controls, recording, WAV writing
 web/recorder.js   AudioWorklet that captures the finished mix
 web/packs/        sample bank + manifest per instrument
 native/           WebView shell, MediaStore WAV bridge, APK build script

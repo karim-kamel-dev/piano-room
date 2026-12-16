@@ -1,9 +1,9 @@
 import { Bank, Piano, noteName, clamp } from './engine.js';
 
-const VERSION = '0.1.0';
-const RANGE = 25; // two octaves, C to C
-const STORE = 'piano.settings.v2';
+const VERSION = '0.2.0';
+const STORE = 'piano.settings.v3';
 const REC_MAX = 180; // seconds
+const PAD_COUNT = 16;
 
 const INSTRUMENTS = [
   {
@@ -29,6 +29,13 @@ const INSTRUMENTS = [
   },
 ];
 
+const SCALES = [
+  { id: 'major', label: 'ماژور', steps: [0, 2, 4, 5, 7, 9, 11] },
+  { id: 'minor', label: 'ماينور', steps: [0, 2, 3, 5, 7, 8, 10] },
+  { id: 'penta', label: 'خماسي', steps: [0, 2, 4, 7, 9] },
+  { id: 'chrom', label: 'كروماتيك', steps: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] },
+];
+
 const CONTROLS = [
   { key: 'volume', label: 'الصوت' },
   { key: 'tone', label: 'النبرة — غامق ↔ فاتح' },
@@ -41,7 +48,7 @@ const CONTROLS = [
 const TEXT = {
   loading: 'بجهّز الأصوات…',
   ready: 'جاهز. العزف من غير نت.',
-  tapStart: 'المس أي مفتاح تبدأ.',
+  tapStart: 'المس أي مربع تبدأ.',
   recording: 'بسجّل اللي بتعزفه…',
   stopped: 'التسجيل جاهز. دوس احفظ WAV.',
   saving: 'بحفظ ملف WAV…',
@@ -51,13 +58,14 @@ const TEXT = {
   tooLong: 'التسجيل وقف عند ٣ دقايق.',
   empty: 'مفيش تسجيل لسه.',
   unsupported: 'المتصفح مش بيدعم محرك الصوت ده.',
-  blocked: 'المس الشاشة الأول عشان الصوت يشتغل.',
 };
 
 const $ = id => document.getElementById(id);
 const state = {
   instrument: 'grand',
   octave: 0,
+  key: 0,
+  scale: 'major',
   settings: {},
   sustain: false,
   chunks: [],
@@ -78,18 +86,22 @@ function loadSettings() {
   } catch (e) {
     saved = {};
   }
-  for (const inst of INSTRUMENTS) {
-    state.settings[inst.id] = { ...inst.defaults, ...(saved[inst.id] || {}) };
-  }
+  for (const inst of INSTRUMENTS) state.settings[inst.id] = { ...inst.defaults, ...(saved[inst.id] || {}) };
   if (INSTRUMENTS.some(i => i.id === saved.instrument)) state.instrument = saved.instrument;
   if (typeof saved.octave === 'number') state.octave = clamp(saved.octave, -2, 2);
+  if (typeof saved.key === 'number') state.key = clamp(saved.key, 0, 11);
+  if (SCALES.some(s => s.id === saved.scale)) state.scale = saved.scale;
 }
 function persist() {
   try {
-    localStorage.setItem(STORE, JSON.stringify({ ...state.settings, instrument: state.instrument, octave: state.octave }));
+    localStorage.setItem(
+      STORE,
+      JSON.stringify({ ...state.settings, instrument: state.instrument, octave: state.octave, key: state.key, scale: state.scale })
+    );
   } catch (e) {}
 }
 const current = () => INSTRUMENTS.find(i => i.id === state.instrument);
+const scaleDef = () => SCALES.find(s => s.id === state.scale);
 
 // ---------- status ----------
 let statusTimer = 0;
@@ -119,7 +131,6 @@ async function ensureAudio() {
     state.recorder = new AudioWorkletNode(ctx, 'piano-recorder', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2] });
     state.recorder.port.onmessage = onRecorderMessage;
     state.recorder.connect(ctx.destination);
-    state.recorder.port.postMessage('idle');
   }
   return ctx;
 }
@@ -139,10 +150,7 @@ async function buildPiano() {
   const inst = current();
   const pack = await loadPack(inst.pack);
   const settings = state.settings[inst.id];
-  if (state.piano) {
-    state.piano.limiter.disconnect();
-    state.piano = null;
-  }
+  if (state.piano) state.piano.limiter.disconnect();
   const piano = new Piano(ctx, { pack, preset: inst.preset, settings, bank: state.bank });
   if (state.recorder) piano.limiter.connect(state.recorder);
   state.piano = piano;
@@ -150,13 +158,15 @@ async function buildPiano() {
   return piano;
 }
 
-// Warm the samples a player will reach for first: the middle layers of the visible keys.
-function prefetchVisible() {
+// Warm the samples the first pads will reach for: the middle layers of the visible notes.
+function prefetchPads() {
   const inst = current();
   const pack = state.packs.get(inst.pack);
   if (!pack || !state.bank) return;
-  const lo = startMidi() - 3;
-  const hi = startMidi() + RANGE + 3;
+  const midis = padNotes().filter(p => !p.disabled).map(p => p.midi);
+  if (!midis.length) return;
+  const lo = Math.min(...midis) - 2;
+  const hi = Math.max(...midis) + 2;
   const roots = pack.roots.filter(r => r.midi >= lo && r.midi <= hi);
   const mid = Math.floor(pack.layers / 2) - 1;
   state.bank.prefetch(inst.pack, roots, [Math.max(0, mid), Math.min(pack.layers - 1, mid + 1)]);
@@ -175,7 +185,7 @@ async function selectInstrument(id, { silent } = {}) {
   status(TEXT.loading);
   try {
     await buildPiano();
-    prefetchVisible();
+    prefetchPads();
     if (!silent) status(TEXT.ready);
   } catch (e) {
     status('الصوت مش راضي يفتح. جرب تاني.', true);
@@ -184,66 +194,60 @@ async function selectInstrument(id, { silent } = {}) {
   }
 }
 
-// ---------- keyboard ----------
-const startMidi = () => 48 + state.octave * 12;
+// ---------- pads ----------
+// Pads walk up the chosen scale from the chosen key: 4 columns, 4 rows, reading right to left
+// and top to bottom, so the same shape is the same phrase one octave higher.
+function padNotes() {
+  const steps = scaleDef().steps;
+  const base = 12 * (4 + state.octave) + state.key;
+  const out = [];
+  for (let i = 0; i < PAD_COUNT; i++) {
+    const oct = Math.floor(i / steps.length);
+    const deg = i % steps.length;
+    const midi = base + oct * 12 + steps[deg];
+    out.push({ midi, degree: deg + 1, root: deg === 0, disabled: midi < 21 || midi > 108 });
+  }
+  return out;
+}
 
-function renderKeys() {
-  const keys = $('keys');
-  const start = startMidi();
-  const whites = [];
-  const blacks = [];
-  for (let i = 0; i < RANGE; i++) {
-    const midi = start + i;
-    const n = (midi % 12 + 12) % 12;
-    (n === 1 || n === 3 || n === 6 || n === 8 || n === 10 ? blacks : whites).push({ midi, i });
-  }
-  const w = 100 / whites.length;
-  keys.innerHTML = '';
-  whites.forEach((k, idx) => {
+function renderPads() {
+  const host = $('pads');
+  const notes = padNotes();
+  host.innerHTML = '';
+  notes.forEach((n, i) => {
     const el = document.createElement('div');
-    el.className = 'key white';
-    el.dataset.midi = k.midi;
-    el.style.left = `${idx * w}%`;
-    el.style.width = `${w}%`;
-    if (k.midi % 12 === 0) {
-      const tag = document.createElement('span');
-      tag.className = 'tag';
-      tag.textContent = noteName(k.midi);
-      el.append(tag);
-    }
-    keys.append(el);
+    el.className = 'pad' + (n.root ? ' root' : '') + (n.disabled ? ' off' : '');
+    el.dataset.midi = String(n.midi);
+    el.dataset.index = String(i);
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', noteName(n.midi));
+    el.innerHTML = `<span class="deg">${n.degree}</span><span class="note">${noteName(n.midi)}</span>`;
+    host.append(el);
   });
-  for (const k of blacks) {
-    const before = whites.filter(x => x.midi < k.midi).length;
-    const el = document.createElement('div');
-    el.className = 'key black';
-    el.dataset.midi = k.midi;
-    el.style.left = `${before * w - w * 0.31}%`;
-    el.style.width = `${w * 0.62}%`;
-    keys.append(el);
-  }
-  $('range').textContent = `${noteName(start)} – ${noteName(start + RANGE - 1)}`;
-  prefetchVisible();
+  $('key-label').textContent = noteName(12 * (4 + state.octave) + state.key).replace(/\d+$/, '');
+  $('scale-label').textContent = scaleDef().label;
+  prefetchPads();
 }
 
 const pointers = new Map();
 const earlyRelease = new Set();
 
-function keyAt(x, y) {
+function padAt(x, y) {
   const el = document.elementFromPoint(x, y);
-  return el && el.closest ? el.closest('.key') : null;
+  return el && el.closest ? el.closest('.pad') : null;
 }
 
 function velocityFor(el, y) {
   const rect = el.getBoundingClientRect();
   const rel = clamp((y - rect.top) / rect.height, 0, 1);
-  // Top of the key is the softest strike, the bottom edge the hardest.
+  // Top edge of a pad is the softest strike, the bottom edge the hardest.
   return clamp(0.22 + 0.78 * rel ** 0.85, 0.15, 1);
 }
 
 // The first touch may have to open the audio graph, which takes a moment; a tap that ends before
 // that must still not leave a note ringing.
 async function startNote(midi, el, y) {
+  if (!midi) return;
   const vel = velocityFor(el, y);
   el.classList.add('on');
   await ensureAudio();
@@ -261,26 +265,26 @@ async function startNote(midi, el, y) {
 }
 
 function releaseNote(midi) {
-  for (const el of document.querySelectorAll(`.key[data-midi="${midi}"]`)) el.classList.remove('on');
+  for (const el of document.querySelectorAll(`.pad[data-midi="${midi}"]`)) el.classList.remove('on');
   if (state.piano && state.piano.voices.has(midi)) state.piano.noteOff(midi);
   else if (state.piano) earlyRelease.add(midi);
 }
 
-function bindKeys() {
-  const keys = $('keys');
-  keys.addEventListener('pointerdown', e => {
-    const el = e.target.closest('.key');
-    if (!el) return;
+function bindPads() {
+  const host = $('pads');
+  host.addEventListener('pointerdown', e => {
+    const el = e.target.closest('.pad');
+    if (!el || el.classList.contains('off')) return;
     e.preventDefault();
-    keys.setPointerCapture?.(e.pointerId);
+    try { host.setPointerCapture?.(e.pointerId); } catch (err) {}
     const midi = Number(el.dataset.midi);
     pointers.set(e.pointerId, midi);
     startNote(midi, el, e.clientY);
   });
-  keys.addEventListener('pointermove', e => {
+  host.addEventListener('pointermove', e => {
     if (!pointers.has(e.pointerId)) return;
-    const el = keyAt(e.clientX, e.clientY);
-    if (!el) return;
+    const el = padAt(e.clientX, e.clientY);
+    if (!el || el.classList.contains('off')) return;
     const midi = Number(el.dataset.midi);
     const held = pointers.get(e.pointerId);
     if (midi === held) return;
@@ -293,8 +297,34 @@ function bindKeys() {
     releaseNote(pointers.get(e.pointerId));
     pointers.delete(e.pointerId);
   };
-  keys.addEventListener('pointerup', up);
-  keys.addEventListener('pointercancel', up);
+  host.addEventListener('pointerup', up);
+  host.addEventListener('pointercancel', up);
+}
+
+// ---------- pickers ----------
+function openPicker(kind) {
+  const host = $('picker-options');
+  host.innerHTML = '';
+  $('picker-title').textContent = kind === 'key' ? 'المقام' : 'السلّم';
+  const options = kind === 'key'
+    ? Array.from({ length: 12 }, (_, i) => ({ id: i, label: noteName(12 * (4 + state.octave) + i).replace(/\d+$/, '') }))
+    : SCALES.map(s => ({ id: s.id, label: s.label }));
+  const active = kind === 'key' ? state.key : state.scale;
+  for (const opt of options) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = opt.label;
+    b.setAttribute('aria-selected', String(opt.id === active));
+    b.addEventListener('click', () => {
+      if (kind === 'key') state.key = opt.id;
+      else state.scale = opt.id;
+      persist();
+      $('picker').hidden = true;
+      renderPads();
+    });
+    host.append(b);
+  }
+  $('picker').hidden = false;
 }
 
 // ---------- controls ----------
@@ -436,8 +466,6 @@ function* wavParts(chunks, rate) {
   view.setUint32(40, frames * 4, true);
   yield head;
   const block = 8192;
-  let l = new Float32Array(block * 2);
-  let r = new Float32Array(block * 2);
   let filled = 0;
   let out = new Uint8Array(block * 4);
   let dv = new DataView(out.buffer);
@@ -602,22 +630,29 @@ function boot() {
   loadSettings();
   renderInstruments();
   renderControls();
-  renderKeys();
-  bindKeys();
+  renderPads();
+  bindPads();
+
   $('oct-down').addEventListener('click', () => {
     state.octave = clamp(state.octave - 1, -2, 2);
     persist();
-    renderKeys();
+    renderPads();
   });
   $('oct-up').addEventListener('click', () => {
     state.octave = clamp(state.octave + 1, -2, 2);
     persist();
-    renderKeys();
+    renderPads();
   });
-  $('sustain').addEventListener('click', () => {
-    state.sustain = !state.sustain;
-    $('sustain').setAttribute('aria-pressed', String(state.sustain));
-    if (state.piano) state.piano.setSustain(state.sustain);
+  $('key-pick').addEventListener('click', () => openPicker('key'));
+  $('scale-pick').addEventListener('click', () => openPicker('scale'));
+  $('picker').addEventListener('click', e => {
+    if (e.target === $('picker')) $('picker').hidden = true;
+  });
+  $('controls-toggle').addEventListener('click', () => {
+    $('sheet').hidden = false;
+  });
+  $('sheet-close').addEventListener('click', () => {
+    $('sheet').hidden = true;
   });
   $('rec').addEventListener('click', () => (state.recording ? stopRecording() : startRecording()));
   $('save').addEventListener('click', saveWav);
@@ -625,9 +660,16 @@ function boot() {
   $('close').addEventListener('click', () => $('dialog').close());
   $('notices').textContent = NOTICES;
   status(TEXT.tapStart);
+  // Warm the graph and the first samples while the screen is still idle, so the first pad press
+  // sounds immediately instead of waiting for a fetch and a decode.
+  ensureAudio()
+    .then(() => buildPiano())
+    .then(() => prefetchPads())
+    .catch(() => {});
   window.__piano = {
     version: VERSION,
     state,
+    padNotes,
     renderOffline,
     analyze,
     load: () => selectInstrument(state.instrument, { silent: true }),

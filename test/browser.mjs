@@ -60,7 +60,7 @@ console.log('dark piano', fmt(darkInst), 'rhodes', fmt(rhodes));
 // live play + record + save
 await page.click('#rec');
 for (const m of [60, 64, 67, 72]) {
-  const el = await page.$(`.key[data-midi="${m}"]`);
+  const el = await page.$(`.pad[data-midi="${m}"]`);
   const box = await el.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.7);
   await page.mouse.down();

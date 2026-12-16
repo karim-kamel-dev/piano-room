@@ -15,7 +15,7 @@
       <div class="mark" aria-hidden="true"><span></span><span></span><span></span></div>
       <div>
         <h1>غرفة البيانو</h1>
-        <p class="sub"><i class="dot"></i><span id="version">0.1.0</span> · استوديو من غير نت</p>
+        <p class="sub"><i class="dot"></i><span id="version">0.2.0</span> · استوديو من غير نت</p>
       </div>
     </div>
     <button id="about" class="icon" type="button" aria-label="عن البرنامج">؟</button>
@@ -23,31 +23,42 @@
 
   <nav class="inst" id="instruments" aria-label="الصوت"></nav>
 
+  <section class="pads" id="pads" aria-label="المفاتيح"></section>
+
+  <div class="pads-bar">
+    <button id="oct-down" class="chip" type="button">أوكتاف −</button>
+    <button id="key-pick" class="chip wide" type="button"><span class="micro">المقام</span><b id="key-label">C</b></button>
+    <button id="scale-pick" class="chip wide" type="button"><span class="micro">السلّم</span><b id="scale-label">ماژور</b></button>
+    <button id="oct-up" class="chip" type="button">أوكتاف +</button>
+  </div>
+
   <section class="transport" aria-label="التسجيل">
     <button id="rec" class="rec" type="button"><i></i><span id="rec-label">سجّل</span></button>
     <div class="clock" id="clock" dir="ltr">00:00.0</div>
     <button id="save" class="save" type="button" disabled>احفظ WAV</button>
-  </section>
-
-  <section class="controls" id="controls" aria-label="التحكم"></section>
-
-  <section class="keys-wrap">
-    <div class="keys-bar">
-      <button id="oct-down" class="chip" type="button">أوكتاف −</button>
-      <button id="sustain" class="chip latch" type="button" aria-pressed="false">سستين</button>
-      <span class="range" id="range" dir="ltr"></span>
-      <button id="oct-up" class="chip" type="button">أوكتاف +</button>
-    </div>
-    <div class="keys" id="keys"></div>
+    <button id="controls-toggle" class="chip" type="button">التحكم</button>
   </section>
 
   <p class="status" id="status" aria-live="polite"></p>
 </main>
 
+<section class="sheet" id="sheet" hidden>
+  <div class="sheet-head"><h2>التحكم</h2><button id="sheet-close" class="chip" type="button">اقفل</button></div>
+  <div class="sheet-body" id="controls"></div>
+</section>
+
+<div class="picker" id="picker" hidden>
+  <div class="picker-area">
+    <h3 id="picker-title"></h3>
+    <div class="picker-grid" id="picker-options"></div>
+  </div>
+</div>
+
 <dialog id="dialog">
   <div class="dialog-area">
     <h2>غرفة البيانو</h2>
-    <p>بيانو بيتعزف باللمس وبيتسجل. كل مفتاح بيحس بقوة اللمس: دوس على حرف المفتاح عشان تسمع صوت واطي، ودوس في نصه أو آخره عشان تسمع صوت عالي.</p>
+    <p>كل مربع نغمة واحدة، كبيرة تكفي صباعك. المربعات مرتبة على السلّم اللي تختاره: من فوق لتحت، من اليمين للشمال. غيّر المقام أو السلّم في أي وقت، وبدّل الأوكتاف لو الصوت عالي أو واطي عليك.</p>
+    <p>قوة اللمس: دوس على حرف المربع عشان تسمع صوت واطي، ودوس في نصه أو آخره عشان تسمع صوت عالي.</p>
     <p>التسجيل بيحفظ اللي سمعته بالظبط — بالمؤثرات — ملف WAV في التنزيلات.</p>
     <details id="credits"><summary>تراخيص الأصوات والمكونات</summary><pre id="notices" dir="ltr"></pre></details>
     <div class="dialog-actions"><button type="button" id="close">اقفل</button></div>
