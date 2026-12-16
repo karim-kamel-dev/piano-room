@@ -44,13 +44,13 @@ h1{margin:0;font-size:17px;font-weight:600;letter-spacing:.2px}
 .save:disabled{color:#6a6058;border-color:var(--line);background:#1a1613}
 .controls{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px;padding:2px 2px 4px;
   -webkit-overflow-scrolling:touch}
-.row{padding:7px 2px;border-bottom:1px solid #221c18}
+.row{padding:5px 2px;border-bottom:1px solid #221c18}
 .row:last-child{border-bottom:0}
-.row-top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:4px}
+.row-top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2px}
 .row-top label{font-size:13px;color:#e6dbcd;font-weight:600}
 .row-top output{font-size:12px;color:var(--gold);font-variant-numeric:tabular-nums;direction:ltr}
 input[type=range]{
-  -webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;margin:0;direction:ltr;
+  -webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;margin:0;direction:ltr;
 }
 input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;
   background:linear-gradient(90deg,#6b5330 0%,#c99a5f var(--fill,50%),#3a2f27 var(--fill,50%),#4b3b2e 100%)}

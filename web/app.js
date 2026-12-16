@@ -302,6 +302,7 @@ function renderControls() {
   const host = $('controls');
   const settings = state.settings[state.instrument];
   host.innerHTML = '';
+  host.scrollTop = 0;
   for (const c of CONTROLS) {
     const row = document.createElement('div');
     row.className = 'row';

@@ -73,6 +73,9 @@ await page.locator('.transport').screenshot({ path: '/downloads/piano-04-record-
 await page.click('.inst button[data-id="rhodes"]');
 await page.waitForTimeout(1200);
 await page.screenshot({ path: '/downloads/piano-05-rhodes.png' });
+await page.click('.inst button[data-id="dark"]');
+await page.waitForTimeout(1200);
+await page.screenshot({ path: '/downloads/piano-06-dark.png' });
 console.log('errors', errors.slice(0, 5));
 await browser.close();
 server.close();
