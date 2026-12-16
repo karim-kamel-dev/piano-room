@@ -1,0 +1,43 @@
+{
+ "name": "bassgtr",
+ "label": "Fingered Bass",
+ "layers": 1,
+ "roots": [
+  {
+   "midi": 28,
+   "layers": 1
+  },
+  {
+   "midi": 30,
+   "layers": 1
+  },
+  {
+   "midi": 32,
+   "layers": 1
+  },
+  {
+   "midi": 34,
+   "layers": 1
+  },
+  {
+   "midi": 36,
+   "layers": 1
+  },
+  {
+   "midi": 39,
+   "layers": 1
+  },
+  {
+   "midi": 41,
+   "layers": 1
+  },
+  {
+   "midi": 43,
+   "layers": 1
+  },
+  {
+   "midi": 48,
+   "layers": 1
+  }
+ ]
+}

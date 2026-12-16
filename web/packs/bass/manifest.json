@@ -1,0 +1,43 @@
+{
+ "name": "bass",
+ "label": "Acoustic Bass",
+ "layers": 1,
+ "roots": [
+  {
+   "midi": 28,
+   "layers": 1
+  },
+  {
+   "midi": 29,
+   "layers": 1
+  },
+  {
+   "midi": 36,
+   "layers": 1
+  },
+  {
+   "midi": 41,
+   "layers": 1
+  },
+  {
+   "midi": 46,
+   "layers": 1
+  },
+  {
+   "midi": 54,
+   "layers": 1
+  },
+  {
+   "midi": 60,
+   "layers": 1
+  },
+  {
+   "midi": 66,
+   "layers": 1
+  },
+  {
+   "midi": 72,
+   "layers": 1
+  }
+ ]
+}

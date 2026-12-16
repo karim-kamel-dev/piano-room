@@ -1,6 +1,6 @@
 import { Bank, Piano, noteName, clamp } from './engine.js';
 
-const VERSION = '0.4.0';
+const VERSION = '0.5.0';
 const STORE = 'piano.settings.v3';
 const REC_MAX = 180; // seconds
 const RANGE = 13; // one octave, C to C
@@ -50,6 +50,32 @@ const INSTRUMENTS = [
     preset: { gain: 1.02, attack: 0.006, release: 0.45, lp: 11000 },
     defaults: { volume: 0.8, tone: 0.45, body: 0.6, room: 0.34, roomSize: 0.4, touch: 0.5 },
   },
+  {
+    id: 'bass',
+    label: 'باس',
+    pack: 'bass',
+    preset: { gain: 1.1, attack: 0.008, release: 0.35, lp: 4200, velocityTone: { lo: 450, hi: 3200 } },
+    defaults: { volume: 0.82, tone: 0.5, body: 0.62, room: 0.2, roomSize: 0.3, touch: 0.5 },
+    chord: 'bass',
+    octave: -1,
+  },
+  {
+    id: 'bassgtr',
+    label: 'جيتار بيس',
+    pack: 'bassgtr',
+    preset: { gain: 1.05, attack: 0.005, release: 0.3, lp: 5200, velocityTone: { lo: 650, hi: 4800 } },
+    defaults: { volume: 0.8, tone: 0.55, body: 0.55, room: 0.22, roomSize: 0.32, touch: 0.5 },
+    chord: 'bass',
+    octave: -1,
+  },
+  {
+    id: 'acoustic',
+    label: 'جيتار أكوستيك',
+    pack: 'acoustic',
+    preset: { gain: 1.0, attack: 0.004, release: 0.5, lp: 9000, velocityTone: { lo: 1100, hi: 8000 } },
+    defaults: { volume: 0.8, tone: 0.6, body: 0.5, room: 0.32, roomSize: 0.4, touch: 0.5 },
+    chord: 'strum',
+  },
 ];
 
 const CONTROLS = [
@@ -79,7 +105,7 @@ const TEXT = {
 const $ = id => document.getElementById(id);
 const state = {
   instrument: 'grand',
-  octave: 0,
+  octaves: {},
   key: 0,
   mode: 'major',
   settings: {},
@@ -104,7 +130,9 @@ function loadSettings() {
   }
   for (const inst of INSTRUMENTS) state.settings[inst.id] = { ...inst.defaults, ...(saved[inst.id] || {}) };
   if (INSTRUMENTS.some(i => i.id === saved.instrument)) state.instrument = saved.instrument;
-  if (typeof saved.octave === 'number') state.octave = clamp(saved.octave, -2, 2);
+  if (saved.octaves && typeof saved.octaves === 'object') {
+    for (const [id, v] of Object.entries(saved.octaves)) if (typeof v === 'number') state.octaves[id] = clamp(v, -2, 2);
+  }
   if (typeof saved.key === 'number') state.key = clamp(saved.key, 0, 11);
   if (MODES.some(m => m.id === saved.mode)) state.mode = saved.mode;
 }
@@ -112,7 +140,7 @@ function persist() {
   try {
     localStorage.setItem(
       STORE,
-      JSON.stringify({ ...state.settings, instrument: state.instrument, octave: state.octave, key: state.key, mode: state.mode })
+      JSON.stringify({ ...state.settings, instrument: state.instrument, octaves: state.octaves, key: state.key, mode: state.mode })
     );
   } catch (e) {}
 }
@@ -193,6 +221,8 @@ async function selectInstrument(id, { silent } = {}) {
   persist();
   renderInstruments();
   renderControls();
+  renderKeys();
+  renderChords();
   if (!state.ctx && silent) return;
   state.busy = true;
   status(TEXT.loading);
@@ -214,13 +244,16 @@ const chordHeld = new Map();
 
 function chordSet() {
   const table = state.mode === 'minor' ? CHORDS_MINOR : CHORDS_MAJOR;
-  const base = 12 * (4 + state.octave) + state.key;
+  const base = 12 * (4 + octaveNow()) + state.key;
   return table.map(c => {
     const root = base + c.degree;
     const third = root + (c.quality === 'min' ? 3 : 4);
     const fifth = root + 7;
     const name = noteName(root).replace(/\d+$/, '') + (c.quality === 'min' ? 'm' : '');
-    return { name, label: c.label, midis: [root, third, fifth, root + 12].filter(m => m >= 21 && m <= 108) };
+    const voicing = current().chord === 'bass'
+      ? [root - 12, root, fifth, root + 12]
+      : [root, third, fifth, root + 12];
+    return { name, label: c.label, midis: voicing.filter(m => m >= 21 && m <= 108) };
   });
 }
 
@@ -249,7 +282,8 @@ async function playChord(el, y) {
   if (!state.piano) await selectInstrument(state.instrument, { silent: true });
   if (!state.piano) return;
   const now = state.ctx.currentTime + 0.01;
-  for (let i = 0; i < midis.length; i++) state.piano.noteOn(midis[i], vel, now + i * 0.016);
+  const gap = current().chord === 'strum' ? 0.035 : 0.016;
+  for (let i = 0; i < midis.length; i++) state.piano.noteOn(midis[i], vel, now + i * gap);
   chordHeld.set(el, midis);
 }
 
@@ -318,7 +352,8 @@ function openKeyPicker() {
 
 // ---------- keyboard ----------
 // One octave on screen: eight white keys, wide enough for a fingertip. Octave shift moves the range.
-const startMidi = () => 48 + state.octave * 12;
+const octaveNow = () => (state.octaves[state.instrument] ?? current().octave ?? 0);
+const startMidi = () => 48 + octaveNow() * 12;
 
 function renderKeys() {
   const host = $('keys');
@@ -738,12 +773,12 @@ function boot() {
   bindChords();
 
   $('oct-down').addEventListener('click', () => {
-    state.octave = clamp(state.octave - 1, -2, 2);
+    state.octaves[state.instrument] = clamp(octaveNow() - 1, -2, 2);
     persist();
     renderKeys();
   });
   $('oct-up').addEventListener('click', () => {
-    state.octave = clamp(state.octave + 1, -2, 2);
+    state.octaves[state.instrument] = clamp(octaveNow() + 1, -2, 2);
     persist();
     renderKeys();
   });

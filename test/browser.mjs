@@ -69,6 +69,16 @@ const chordVoicing = await page.evaluate(() => {
   return Array.from(pads).map(p => p.dataset.chord);
 });
 console.log('rendered chord buttons', JSON.stringify(chordVoicing));
+const bass = await render({ instrument: 'bass' });
+const bassgtr = await render({ instrument: 'bassgtr' });
+const acoustic = await render({ instrument: 'acoustic' });
+console.log('bass', fmt(bass), 'bassgtr', fmt(bassgtr), 'acoustic', fmt(acoustic));
+const velTone = await page.evaluate(async () => {
+  const soft = await window.__piano.renderOffline({ instrument: 'acoustic', notes: [{ midi: 55, vel: 0.2, at: 0.05, hold: 1 }], seconds: 2 });
+  const hard = await window.__piano.renderOffline({ instrument: 'acoustic', notes: [{ midi: 55, vel: 0.95, at: 0.05, hold: 1 }], seconds: 2 });
+  return { softC: +soft.centroid.toFixed(0), hardC: +hard.centroid.toFixed(0), softR: +soft.rms.toFixed(3), hardR: +hard.rms.toFixed(3) };
+});
+console.log('acoustic velocity tone', JSON.stringify(velTone));
 const darkInst = await render({ instrument: 'dark' });
 const rhodes = await render({ instrument: 'rhodes' });
 console.log('dark piano', fmt(darkInst), 'rhodes', fmt(rhodes));

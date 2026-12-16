@@ -1,0 +1,47 @@
+{
+ "name": "acoustic",
+ "label": "Steel String Guitar",
+ "layers": 1,
+ "roots": [
+  {
+   "midi": 40,
+   "layers": 1
+  },
+  {
+   "midi": 45,
+   "layers": 1
+  },
+  {
+   "midi": 50,
+   "layers": 1
+  },
+  {
+   "midi": 55,
+   "layers": 1
+  },
+  {
+   "midi": 59,
+   "layers": 1
+  },
+  {
+   "midi": 64,
+   "layers": 1
+  },
+  {
+   "midi": 69,
+   "layers": 1
+  },
+  {
+   "midi": 71,
+   "layers": 1
+  },
+  {
+   "midi": 76,
+   "layers": 1
+  },
+  {
+   "midi": 84,
+   "layers": 1
+  }
+ ]
+}

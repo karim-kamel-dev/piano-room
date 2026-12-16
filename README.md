@@ -8,9 +8,11 @@ No account, no network permission, no ads. The whole instrument ships inside the
 
 ## What it does
 
-- **Three instruments from real recordings.** Grand is the Salamander Grand Piano (30 root notes,
+- **Six instruments from real recordings.** Grand is the Salamander Grand Piano (30 root notes,
   6 velocity layers). Dark is the same grand voiced dark: filtered, softer attack, more room.
-  Electric is a 1977 Rhodes Mark I Stage 73 (15 roots, 5 velocity layers).
+  Electric is a 1977 Rhodes Mark I Stage 73 (15 roots, 5 velocity layers). Bass, bass guitar and
+  acoustic guitar come from the MuseScore_General soundfont (single velocity layer, with the
+  dynamics rebuilt from level and a velocity-driven filter).
 - **Sixteen large pads.** Every pad is one note, labelled with its note name and its step in the
   scale, so a fingertip lands on a whole note instead of a thin key. The scale runs right to left,
   row by row, and the pads of the tonic are marked, so the same shape is the same phrase an octave

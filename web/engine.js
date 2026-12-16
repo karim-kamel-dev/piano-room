@@ -195,7 +195,16 @@ export class Piano {
     const attack = this.preset.attack;
     gain.gain.setValueAtTime(0.0001, now);
     gain.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), now + attack);
-    src.connect(gain).connect(this.bus);
+    // Single-layer banks get their dynamics from level alone, which sounds flat; opening a filter
+    // with velocity brings back the brighter timbre of a harder stroke.
+    if (this.preset.velocityTone) {
+      const tone = shelf(ctx, 'lowpass', 8000, 0.4);
+      const { lo, hi } = this.preset.velocityTone;
+      tone.frequency.value = clamp(lo + (hi - lo) * vel, 200, 18000);
+      src.connect(gain).connect(tone).connect(this.bus);
+    } else {
+      src.connect(gain).connect(this.bus);
+    }
     src.start(now);
     const voice = { midi, src, gain, peak, started: now, released: false, seq: this.seq++ };
     const previous = this.voices.get(midi);
