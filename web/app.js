@@ -227,6 +227,7 @@ function renderKeys() {
 }
 
 const pointers = new Map();
+const earlyRelease = new Set();
 
 function keyAt(x, y) {
   const el = document.elementFromPoint(x, y);
@@ -240,50 +241,60 @@ function velocityFor(el, y) {
   return clamp(0.22 + 0.78 * rel ** 0.85, 0.15, 1);
 }
 
-async function press(el, x, y) {
-  const midi = Number(el.dataset.midi);
+// The first touch may have to open the audio graph, which takes a moment; a tap that ends before
+// that must still not leave a note ringing.
+async function startNote(midi, el, y) {
+  const vel = velocityFor(el, y);
   el.classList.add('on');
   await ensureAudio();
   if (!state.piano) await selectInstrument(state.instrument, { silent: true });
-  const vel = velocityFor(el, y);
-  if (state.piano) state.piano.noteOn(midi, vel);
-  return midi;
+  if (!state.piano) return;
+  if (earlyRelease.has(midi)) {
+    earlyRelease.delete(midi);
+    return;
+  }
+  await state.piano.noteOn(midi, vel);
+  if (earlyRelease.has(midi)) {
+    earlyRelease.delete(midi);
+    state.piano.noteOff(midi);
+  }
 }
 
-function release(midi) {
+function releaseNote(midi) {
   for (const el of document.querySelectorAll(`.key[data-midi="${midi}"]`)) el.classList.remove('on');
-  if (state.piano) state.piano.noteOff(midi);
+  if (state.piano && state.piano.voices.has(midi)) state.piano.noteOff(midi);
+  else if (state.piano) earlyRelease.add(midi);
 }
 
 function bindKeys() {
   const keys = $('keys');
-  keys.addEventListener('pointerdown', async e => {
+  keys.addEventListener('pointerdown', e => {
     const el = e.target.closest('.key');
     if (!el) return;
     e.preventDefault();
     keys.setPointerCapture?.(e.pointerId);
-    const midi = await press(el, e.clientX, e.clientY);
+    const midi = Number(el.dataset.midi);
     pointers.set(e.pointerId, midi);
+    startNote(midi, el, e.clientY);
   });
   keys.addEventListener('pointermove', e => {
     if (!pointers.has(e.pointerId)) return;
     const el = keyAt(e.clientX, e.clientY);
-    const midi = el ? Number(el.dataset.midi) : null;
-    const currentMidi = pointers.get(e.pointerId);
-    if (midi !== null && midi !== currentMidi) {
-      release(currentMidi);
-      pointers.set(e.pointerId, midi);
-      press(el, e.clientX, e.clientY);
-    }
+    if (!el) return;
+    const midi = Number(el.dataset.midi);
+    const held = pointers.get(e.pointerId);
+    if (midi === held) return;
+    releaseNote(held);
+    pointers.set(e.pointerId, midi);
+    startNote(midi, el, e.clientY);
   });
   const up = e => {
     if (!pointers.has(e.pointerId)) return;
-    release(pointers.get(e.pointerId));
+    releaseNote(pointers.get(e.pointerId));
     pointers.delete(e.pointerId);
   };
   keys.addEventListener('pointerup', up);
   keys.addEventListener('pointercancel', up);
-  keys.addEventListener('pointerleave', up);
 }
 
 // ---------- controls ----------
