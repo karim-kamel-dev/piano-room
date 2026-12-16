@@ -1,7 +1,7 @@
 :root{
   --bg:#12100f; --panel:#1b1715; --panel-2:#241e1a; --line:#332a24;
   --ink:#f3ece3; --dim:#a89a8c; --gold:#e9b978; --gold-soft:#c99a5f;
-  --pad:#2a2320; --pad-2:#221c19; --shadow:0 10px 30px #0009;
+  --ivory:#f7f1e6; --ivory-2:#ded4c4; --key-line:#b9ad9b; --shadow:0 10px 30px #0009;
 }
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -27,30 +27,47 @@ h1{margin:0;font-size:17px;font-weight:600;letter-spacing:.2px}
 .inst button{border:0;background:transparent;color:var(--dim);font-family:inherit;font-size:13px;font-weight:600;padding:8px 4px;border-radius:10px;transition:background .18s,color .18s}
 .inst button[aria-selected="true"]{background:linear-gradient(180deg,#3a2e23,#2a221c);color:var(--gold);box-shadow:inset 0 0 0 1px #4a3a2a}
 
-/* The pads take every pixel the screen can spare: one note per pad, four columns, four rows. */
-.pads{
-  flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);
-  gap:8px;touch-action:none;padding:2px;
+/* Chords sit above the keys: one press, a whole chord to sing over. */
+.chords-wrap{flex:0 0 auto}
+.chords-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.chords-head .micro{font-size:11px;color:#8b7d70}
+.chip.small{padding:4px 9px;font-size:11px}
+.chip.small b{color:var(--gold);font-size:12px;font-weight:600}
+.chords{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chord{
+  min-height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(180deg,#2e2521,#221b18 88%);border:1px solid #3a2f28;
+  box-shadow:inset 0 1px 0 #ffffff0d,0 3px 8px #0006;transition:transform .06s,background .06s,border-color .06s;
 }
-.pad{
-  position:relative;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  background:linear-gradient(180deg,#302722,#221b18 85%);
-  border:1px solid #3a2f28;box-shadow:inset 0 1px 0 #ffffff0d,0 3px 8px #0007;
-  transition:transform .06s,background .06s,border-color .06s;
-}
-.pad .note{font-size:clamp(13px,4.2vw,19px);font-weight:600;color:#e9ddcd;letter-spacing:.4px;direction:ltr}
-.pad .deg{font-size:10px;color:#8b7d70}
-.pad.root{border-color:#5c4529;background:linear-gradient(180deg,#3a2e21,#2a221b 85%)}
-.pad.root .note{color:var(--gold)}
-.pad.on{transform:scale(.975);background:linear-gradient(180deg,#7a5c33,#5c4326 85%);border-color:#c99a5f}
-.pad.on .note{color:#fff4e2}
-.pad.off{opacity:.22}
+.chord .sym{font-size:19px;font-weight:700;color:#efdfc7;direction:ltr;letter-spacing:.4px}
+.chord .deg{font-size:11px;color:#8b7d70}
+.chord.on{transform:scale(.98);background:linear-gradient(180deg,#7a5c33,#5c4326 88%);border-color:#c99a5f}
+.chord.on .sym{color:#fff4e2}
+.chord.on .deg{color:#e8d6b8}
 
-.pads-bar{display:flex;align-items:center;gap:6px}
+/* One octave, as wide as the phone allows: eight white keys means a fingertip per key. */
+.keys-wrap{flex:1 1 auto;min-height:240px;display:flex}
+.keys{position:relative;flex:1;touch-action:none;border-radius:12px;overflow:hidden;box-shadow:var(--shadow);background:#0e0c0b}
+.key{position:absolute;top:0;bottom:0;border-radius:0 0 8px 8px;transition:background .05s,transform .05s}
+.key.white{
+  background:linear-gradient(180deg,#fbf6ec,#e9e0cf 86%,#d2c7b1);
+  border:1px solid var(--key-line);border-top:0;z-index:1;
+  box-shadow:inset -3px 0 6px #0000001a;
+}
+.key.black{
+  background:linear-gradient(180deg,#2c2723,#151211 78%,#0a0807);
+  border:1px solid #000;z-index:2;border-radius:0 0 6px 6px;box-shadow:0 4px 10px #000b;
+  bottom:auto;height:64%;
+}
+.key.white.on{background:linear-gradient(180deg,#f7e3bd,#e2c290 85%,#c9a469);transform:translateY(1px)}
+.key.black.on{background:linear-gradient(180deg,#6a5237,#33261b 80%,#161110);transform:translateY(1px)}
+.key .tag{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:clamp(10px,2.6vw,13px);color:#8d7f6d;pointer-events:none;direction:ltr}
+.key.black .tag{display:none}
+
+.keys-bar{display:flex;align-items:center;gap:6px}
 .chip{border:1px solid var(--line);background:var(--panel);color:#d9ccbd;font-family:inherit;font-size:12px;padding:7px 10px;border-radius:11px}
-.chip.wide{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 6px}
-.chip .micro{font-size:9px;color:#8b7d70}
-.chip b{font-size:13px;color:var(--gold);font-weight:600;direction:ltr}
+.chip.latch[aria-pressed="true"]{background:#3a2c1d;border-color:#6b5330;color:var(--gold)}
+.range{flex:1;text-align:center;font-size:12px;color:#8b7d70;font-variant-numeric:tabular-nums}
 
 .transport{display:flex;align-items:center;gap:8px}
 .rec{flex:0 0 auto;display:flex;align-items:center;gap:7px;border:1px solid #4a2f2a;background:#2a1c19;color:#f0d3c9;font-family:inherit;font-size:13px;font-weight:600;padding:9px 12px;border-radius:12px}
@@ -63,7 +80,6 @@ h1{margin:0;font-size:17px;font-weight:600;letter-spacing:.2px}
 .status{margin:0 0 4px;min-height:16px;font-size:11px;color:var(--dim);text-align:center}
 .status.warn{color:#f0b27a}
 
-/* Control sheet */
 .sheet{
   position:fixed;inset:auto 0 0 0;background:var(--panel-2);border-top:1px solid var(--line);
   border-radius:18px 18px 0 0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));
@@ -84,14 +100,15 @@ input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;margin-top:-8px;
   background:radial-gradient(circle at 35% 30%,#f6d9ac,#c8975a 70%);border:1px solid #8a6437;box-shadow:0 2px 6px #0007}
 
-/* Key and scale picker */
+/* Key picker */
 .picker{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:6}
 .picker[hidden]{display:none}
-.picker-area{background:var(--panel-2);border:1px solid var(--line);border-radius:16px;padding:14px;width:min(320px,86vw)}
+.picker-area{background:var(--panel-2);border:1px solid var(--line);border-radius:16px;padding:14px;width:min(320px,88vw)}
 .picker-area h3{margin:0 0 10px;font-size:14px;color:#e6dbcd}
-.picker-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.picker-grid button{border:1px solid var(--line);background:var(--panel);color:#d9ccbd;font-family:inherit;font-size:14px;padding:12px 4px;border-radius:12px}
-.picker-grid button[aria-selected="true"]{background:#3a2c1d;border-color:#6b5330;color:var(--gold)}
+.picker-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.picker-row.modes{grid-template-columns:repeat(2,1fr);margin-bottom:0}
+.picker-row button{border:1px solid var(--line);background:var(--panel);color:#d9ccbd;font-family:inherit;font-size:14px;padding:12px 4px;border-radius:12px}
+.picker-row button[aria-selected="true"]{background:#3a2c1d;border-color:#6b5330;color:var(--gold)}
 
 dialog{border:0;padding:0;background:transparent;color:var(--ink)}
 dialog::backdrop{background:#000b}

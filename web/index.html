@@ -15,7 +15,7 @@
       <div class="mark" aria-hidden="true"><span></span><span></span><span></span></div>
       <div>
         <h1>غرفة البيانو</h1>
-        <p class="sub"><i class="dot"></i><span id="version">0.2.0</span> · استوديو من غير نت</p>
+        <p class="sub"><i class="dot"></i><span id="version">0.4.0</span> · استوديو من غير نت</p>
       </div>
     </div>
     <button id="about" class="icon" type="button" aria-label="عن البرنامج">؟</button>
@@ -23,12 +23,22 @@
 
   <nav class="inst" id="instruments" aria-label="الصوت"></nav>
 
-  <section class="pads" id="pads" aria-label="المفاتيح"></section>
+  <section class="chords-wrap">
+    <div class="chords-head">
+      <span class="micro">الكوردات</span>
+      <button id="key-pick" class="chip small" type="button"><b id="key-label">C ماژور</b></button>
+    </div>
+    <div class="chords" id="chords" aria-label="كوردات جاهزة"></div>
+  </section>
 
-  <div class="pads-bar">
+  <section class="keys-wrap">
+    <div class="keys" id="keys" aria-label="المفاتيح"></div>
+  </section>
+
+  <div class="keys-bar">
     <button id="oct-down" class="chip" type="button">أوكتاف −</button>
-    <button id="key-pick" class="chip wide" type="button"><span class="micro">المقام</span><b id="key-label">C</b></button>
-    <button id="scale-pick" class="chip wide" type="button"><span class="micro">السلّم</span><b id="scale-label">ماژور</b></button>
+    <button id="sustain" class="chip latch" type="button" aria-pressed="false">سستين</button>
+    <span class="range" id="range" dir="ltr"></span>
     <button id="oct-up" class="chip" type="button">أوكتاف +</button>
   </div>
 
@@ -49,16 +59,16 @@
 
 <div class="picker" id="picker" hidden>
   <div class="picker-area">
-    <h3 id="picker-title"></h3>
-    <div class="picker-grid" id="picker-options"></div>
+    <h3>المقام</h3>
+    <div id="picker-options"></div>
   </div>
 </div>
 
 <dialog id="dialog">
   <div class="dialog-area">
     <h2>غرفة البيانو</h2>
-    <p>كل مربع نغمة واحدة، كبيرة تكفي صباعك. المربعات مرتبة على السلّم اللي تختاره: من فوق لتحت، من اليمين للشمال. غيّر المقام أو السلّم في أي وقت، وبدّل الأوكتاف لو الصوت عالي أو واطي عليك.</p>
-    <p>قوة اللمس: دوس على حرف المربع عشان تسمع صوت واطي، ودوس في نصه أو آخره عشان تسمع صوت عالي.</p>
+    <p>أوكتاف واحد على الشاشة عشان كل مفتاح يبقى عريض يكفي صباعك. أوكتاف − و + بيحرّكوا النطاق.</p>
+    <p>قوة اللمس: دوس على حرف المفتاح عشان تسمع صوت واطي، ودوس في نصه أو آخره عشان تسمع صوت عالي.</p>
     <p>التسجيل بيحفظ اللي سمعته بالظبط — بالمؤثرات — ملف WAV في التنزيلات.</p>
     <details id="credits"><summary>تراخيص الأصوات والمكونات</summary><pre id="notices" dir="ltr"></pre></details>
     <div class="dialog-actions"><button type="button" id="close">اقفل</button></div>

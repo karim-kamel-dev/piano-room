@@ -53,14 +53,30 @@ console.log('volume rms', fmt(loud).rms, fmt(quiet).rms);
 const softCurve = await render({ settings: { touch: 0 } });
 const hardCurve = await render({ settings: { touch: 1 } });
 console.log('touch rms soft/hard', fmt(softCurve).rms, fmt(hardCurve).rms);
+const chordCheck = await page.evaluate(() => {
+  const major = window.__piano.chordSet().map(c => c.name + ':' + c.midis.join('/'));
+  window.__piano.state.key = 9;
+  const aMajor = window.__piano.chordSet().map(c => c.name);
+  window.__piano.state.mode = 'minor';
+  const aMinor = window.__piano.chordSet().map(c => c.name);
+  window.__piano.state.key = 0;
+  window.__piano.state.mode = 'major';
+  return { major, aMajor, aMinor };
+});
+console.log('chords', JSON.stringify(chordCheck));
+const chordVoicing = await page.evaluate(() => {
+  const pads = document.querySelectorAll('.chord');
+  return Array.from(pads).map(p => p.dataset.chord);
+});
+console.log('rendered chord buttons', JSON.stringify(chordVoicing));
 const darkInst = await render({ instrument: 'dark' });
 const rhodes = await render({ instrument: 'rhodes' });
 console.log('dark piano', fmt(darkInst), 'rhodes', fmt(rhodes));
 
 // live play + record + save
 await page.click('#rec');
-for (const m of [60, 64, 67, 72]) {
-  const el = await page.$(`.pad[data-midi="${m}"]`);
+for (const m of [48, 52, 55, 60]) {
+  const el = await page.$(`.key[data-midi="${m}"]`);
   const box = await el.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.7);
   await page.mouse.down();
