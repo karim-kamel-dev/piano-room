@@ -3,3 +3,4 @@ build/
 samples-raw/
 *.p12
 creds.env
+__pycache__/
