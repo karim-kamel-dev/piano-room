@@ -46,7 +46,12 @@ jobs:
           EXPECTED_CERT: ${{ vars.ANDROID_SIGNER_SHA256 }}
         run: |
           set -euo pipefail
-          test -n "$KEYSTORE_BASE64" && test -n "$KEYSTORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD" && test -n "$EXPECTED_CERT"
+          for v in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD EXPECTED_CERT; do
+            if [ -z "${!v}" ]; then
+              echo "::error::Signing credentials are missing: $v is empty. Refusing to build, because signing with an empty keystore fails with a misleading error."
+              exit 1
+            fi
+          done
           umask 077
           export KEYSTORE_PATH="$RUNNER_TEMP/piano-room.p12"
           trap 'rm -f "$KEYSTORE_PATH"' EXIT
