@@ -4,6 +4,8 @@ An offline instrument for Android: six sampled sounds played on wide keys, with 
 key and a take you can record and save as a WAV. No account, no network permission, no ads. Every
 sample ships inside the APK.
 
+<img width="390" height="866" alt="Piano Room on a phone: the six sounds across the top, the ready chords for C major, and one octave of wide keys" src="docs/screenshots/01-keys-six-sounds.png">
+
 **Status: experimental, incomplete.** It is a trial build of a small instrument for a phone, not a
 finished app. What works and what does not is written below instead of hidden.
 
